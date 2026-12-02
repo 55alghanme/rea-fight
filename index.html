@@ -4,56 +4,56 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>REA FIGHT</title>
+<title>REA Protection</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#071426;color:white;
+ margin:0;background:#070d19;color:white;
  font-family:Arial,sans-serif;
  display:flex;align-items:center;justify-content:center;
- min-height:100vh;padding:20px
+ min-height:100vh
 }
 .panel{
- width:100%;max-width:420px;background:#10233e;
- border:1px solid #24558a;border-radius:18px;
- padding:30px;box-shadow:0 0 35px #087bdb22
+ width:90%;max-width:420px;padding:30px;
+ background:#101d32;border:1px solid #087bff;
+ border-radius:18px;box-shadow:0 0 30px #087bff30
 }
-h1{text-align:center;color:#55b5ff;letter-spacing:3px}
-p{text-align:center;color:#9cb9d9}
+h1{text-align:center;color:#168bff}
+p{text-align:center;color:#9bb6d7}
 input,button{
- width:100%;padding:14px;margin-top:13px;
- border-radius:9px;border:1px solid #31547a;
- background:#091a30;color:white;font-size:16px
+ width:100%;padding:14px;margin-top:14px;
+ border-radius:9px;border:1px solid #1769bb;
+ background:#091426;color:white;font-size:16px
 }
-button{background:#1678ca;border:0;font-weight:bold;cursor:pointer}
+button{background:#087bff;cursor:pointer;font-weight:bold}
+button:hover{background:#0064d9}
 #dashboard{display:none}
-.item{background:#193657;padding:17px;margin-top:12px;border-radius:9px}
+.status{padding:15px;background:#0b2940;border-radius:10px;margin-top:15px}
 </style>
 </head>
 <body>
 <div class="panel">
  <div id="login">
-  <h1>REA FIGHT</h1>
-  <p>PRIVATE SECURITY PANEL</p>
+  <h1>REA PROTECTION</h1>
+  <p>لوحة حماية السيرفر</p>
   <input id="username" placeholder="اسم المستخدم">
   <input id="password" type="password" placeholder="كلمة المرور">
-  <button onclick="login()">دخول</button>
+  <button onclick="login()">تسجيل الدخول</button>
   <p id="error"></p>
  </div>
  <div id="dashboard">
-  <h1>REA FIGHT</h1>
-  <p>لوحة تحكم المالك</p>
-  <div class="item">🛡️ نظام الحماية — بانتظار الربط</div>
-  <div class="item">👥 اللاعبين — بانتظار الربط</div>
-  <div class="item">🚫 الباندات — بانتظار الربط</div>
-  <div class="item">📋 سجل التنبيهات — بانتظار الربط</div>
-  <button onclick="logout()">تسجيل خروج</button>
+  <h1>REA PANEL</h1>
+  <p>مرحباً بك في لوحة التحكم</p>
+  <div class="status">🛡️ نظام الحماية</div>
+  <div class="status">FiveM Server Protection</div>
+  <div class="status">Rea_AntiCheat Management</div>
+  <button onclick="logout()">تسجيل الخروج</button>
  </div>
 </div>
 <script>
 function login(){
  document.getElementById('error').textContent=
- 'لم يتم إعداد حساب المالك بعد.';
+ 'يلزم ربط نظام تسجيل دخول آمن بالخادم أولاً.';
 }
 function logout(){
  document.getElementById('dashboard').style.display='none';
