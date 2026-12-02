@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#070d19;color:white;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}
-.panel{width:90%;max-width:420px;padding:30px;background:#101d32;border:1px solid #087bff;border-radius:18px;box-shadow:0 0 30px #087bff30}
+.panel{width:90%;max-width:520px;padding:30px;background:#101d32;border:1px solid #087bff;border-radius:18px;box-shadow:0 0 30px #087bff30}
 h1{text-align:center;color:#168bff}
 p{text-align:center;color:#9bb6d7}
 input,button{width:100%;padding:14px;margin-top:14px;border-radius:9px;border:1px solid #1769bb;background:#091426;color:white;font-size:16px}
@@ -16,6 +16,11 @@ button:hover{background:#0064d9}
 #dashboard{display:none}
 .status{padding:15px;background:#0b2940;border-radius:10px;margin-top:15px}
 #error{color:#ff6b6b}
+.alert{padding:12px;background:#1a2a44;border-right:4px solid #ffa500;border-radius:8px;margin-top:10px;font-size:14px;text-align:right;white-space:pre-wrap}
+.alert b{color:#ffa500}
+.alert small{display:block;color:#7f9bbd;margin-top:6px}
+#alerts{max-height:320px;overflow-y:auto}
+h3{color:#168bff;margin:20px 0 0;text-align:right}
 </style>
 </head>
 <body>
@@ -23,8 +28,8 @@ button:hover{background:#0064d9}
  <div id="login">
   <h1>REA PROTECTION</h1>
   <p>لوحة حماية السيرفر</p>
-  <input id="username" placeholder="اسم المستخدم">
-  <input id="password" type="password" placeholder="كلمه المرور">
+  <input id="username" placeholder="اسم المستخدم" autocomplete="username">
+  <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
   <button onclick="login()">تسجيل الدخول</button>
   <p id="error"></p>
  </div>
@@ -34,6 +39,9 @@ button:hover{background:#0064d9}
   <div class="status">🛡️ نظام الحماية</div>
   <div class="status">FiveM Server Protection</div>
   <div class="status">Rea_AntiCheat Management</div>
+  <h3>آخر التنبيهات</h3>
+  <div id="alerts"><p>جاري التحميل...</p></div>
+  <button onclick="loadAlerts()">تحديث</button>
   <button onclick="logout()">تسجيل الخروج</button>
  </div>
 </div>
@@ -43,6 +51,31 @@ const API = 'https://peripherals-ent-sleeps-classes.trycloudflare.com';
 function show(loggedIn){
   document.getElementById('login').style.display = loggedIn ? 'none' : 'block';
   document.getElementById('dashboard').style.display = loggedIn ? 'block' : 'none';
+  if(loggedIn) loadAlerts();
+}
+
+function esc(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+async function loadAlerts(){
+  const box = document.getElementById('alerts');
+  try{
+    const r = await fetch(API + '/api/alerts', {
+      headers:{'Authorization':'Bearer ' + sessionStorage.getItem('rea_token')}
+    });
+    if(r.status === 401){ logout(); return; }
+    const list = await r.json();
+    if(!list.length){ box.innerHTML = '<p>لا توجد تنبيهات حالياً ✅</p>'; return; }
+    box.innerHTML = list.map(a =>
+      '<div class="alert"><b>' + esc(a.title) + '</b>\n' + esc(a.message) +
+      '<small>' + new Date(a.time).toLocaleString('ar-SA') + '</small></div>'
+    ).join('');
+  }catch(e){
+    box.innerHTML = '<p>ما قدرت أوصل للـ API.</p>';
+  }
 }
 
 async function login(){
