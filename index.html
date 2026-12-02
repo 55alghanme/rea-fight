@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REA FIGHT</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#071426;color:white;
+ font-family:Arial,sans-serif;
+ display:flex;align-items:center;justify-content:center;
+ min-height:100vh;padding:20px
+}
+.panel{
+ width:100%;max-width:420px;background:#10233e;
+ border:1px solid #24558a;border-radius:18px;
+ padding:30px;box-shadow:0 0 35px #087bdb22
+}
+h1{text-align:center;color:#55b5ff;letter-spacing:3px}
+p{text-align:center;color:#9cb9d9}
+input,button{
+ width:100%;padding:14px;margin-top:13px;
+ border-radius:9px;border:1px solid #31547a;
+ background:#091a30;color:white;font-size:16px
+}
+button{background:#1678ca;border:0;font-weight:bold;cursor:pointer}
+#dashboard{display:none}
+.item{background:#193657;padding:17px;margin-top:12px;border-radius:9px}
+</style>
+</head>
+<body>
+<div class="panel">
+ <div id="login">
+  <h1>REA FIGHT</h1>
+  <p>PRIVATE SECURITY PANEL</p>
+  <input id="username" placeholder="اسم المستخدم">
+  <input id="password" type="password" placeholder="كلمة المرور">
+  <button onclick="login()">دخول</button>
+  <p id="error"></p>
+ </div>
+ <div id="dashboard">
+  <h1>REA FIGHT</h1>
+  <p>لوحة تحكم المالك</p>
+  <div class="item">🛡️ نظام الحماية — بانتظار الربط</div>
+  <div class="item">👥 اللاعبين — بانتظار الربط</div>
+  <div class="item">🚫 الباندات — بانتظار الربط</div>
+  <div class="item">📋 سجل التنبيهات — بانتظار الربط</div>
+  <button onclick="logout()">تسجيل خروج</button>
+ </div>
+</div>
+<script>
+function login(){
+ document.getElementById('error').textContent=
+ 'لم يتم إعداد حساب المالك بعد.';
+}
+function logout(){
+ document.getElementById('dashboard').style.display='none';
+ document.getElementById('login').style.display='block';
+}
+</script>
+</body>
+</html>
