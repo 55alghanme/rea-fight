@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,28 +6,16 @@
 <title>REA Protection</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#070d19;color:white;
- font-family:Arial,sans-serif;
- display:flex;align-items:center;justify-content:center;
- min-height:100vh
-}
-.panel{
- width:90%;max-width:420px;padding:30px;
- background:#101d32;border:1px solid #087bff;
- border-radius:18px;box-shadow:0 0 30px #087bff30
-}
+body{margin:0;background:#070d19;color:white;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.panel{width:90%;max-width:420px;padding:30px;background:#101d32;border:1px solid #087bff;border-radius:18px;box-shadow:0 0 30px #087bff30}
 h1{text-align:center;color:#168bff}
 p{text-align:center;color:#9bb6d7}
-input,button{
- width:100%;padding:14px;margin-top:14px;
- border-radius:9px;border:1px solid #1769bb;
- background:#091426;color:white;font-size:16px
-}
+input,button{width:100%;padding:14px;margin-top:14px;border-radius:9px;border:1px solid #1769bb;background:#091426;color:white;font-size:16px}
 button{background:#087bff;cursor:pointer;font-weight:bold}
 button:hover{background:#0064d9}
 #dashboard{display:none}
 .status{padding:15px;background:#0b2940;border-radius:10px;margin-top:15px}
+#error{color:#ff6b6b}
 </style>
 </head>
 <body>
@@ -36,8 +23,8 @@ button:hover{background:#0064d9}
  <div id="login">
   <h1>REA PROTECTION</h1>
   <p>لوحة حماية السيرفر</p>
-  <input id="username" placeholder="اسم المستخدم">
-  <input id="password" type="password" placeholder="كلمة المرور">
+  <input id="username" placeholder="z618367dhw">
+  <input id="password" type="password" placeholder="7suncc6wh88">
   <button onclick="login()">تسجيل الدخول</button>
   <p id="error"></p>
  </div>
@@ -51,14 +38,41 @@ button:hover{background:#0064d9}
  </div>
 </div>
 <script>
-function login(){
- document.getElementById('error').textContent=
- 'يلزم ربط نظام تسجيل دخول آمن بالخادم أولاً.';
+const API = 'https://peripherals-ent-sleeps-classes.trycloudflare.com';
+
+function show(loggedIn){
+  document.getElementById('login').style.display = loggedIn ? 'none' : 'block';
+  document.getElementById('dashboard').style.display = loggedIn ? 'block' : 'none';
 }
+
+async function login(){
+  const err = document.getElementById('error');
+  err.textContent = '';
+  try{
+    const r = await fetch(API + '/api/login', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        username: document.getElementById('username').value,
+        password: document.getElementById('password').value
+      })
+    });
+    const d = await r.json();
+    if(!r.ok){ err.textContent = d.error || 'خطأ'; return; }
+    sessionStorage.setItem('rea_token', d.token);
+    document.getElementById('password').value = '';
+    show(true);
+  }catch(e){
+    err.textContent = 'ما قدرت أوصل للـ API. تأكد إن النفق شغال.';
+  }
+}
+
 function logout(){
- document.getElementById('dashboard').style.display='none';
- document.getElementById('login').style.display='block';
+  sessionStorage.removeItem('rea_token');
+  show(false);
 }
+
+if(sessionStorage.getItem('rea_token')) show(true);
 </script>
 </body>
 </html>
