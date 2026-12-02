@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,106 +7,234 @@
 <title>REA Protection</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#070d19;color:white;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}
-.panel{width:90%;max-width:520px;padding:30px;background:#101d32;border:1px solid #087bff;border-radius:18px;box-shadow:0 0 30px #087bff30}
+body{
+ margin:0;background:#070b12;color:white;
+ font-family:Arial,sans-serif;min-height:100vh;
+ display:flex;justify-content:center;align-items:center;padding:20px
+}
+.panel{
+ width:100%;max-width:650px;background:#101927;
+ border:1px solid #087bff;border-radius:16px;
+ padding:25px;box-shadow:0 0 30px #087bff25
+}
 h1{text-align:center;color:#168bff}
 p{text-align:center;color:#9bb6d7}
-input,button{width:100%;padding:14px;margin-top:14px;border-radius:9px;border:1px solid #1769bb;background:#091426;color:white;font-size:16px}
+h3{color:#168bff;margin-top:25px}
+input,button{
+ width:100%;padding:13px;margin-top:10px;
+ border-radius:8px;border:1px solid #1769bb;
+ background:#091426;color:white;font-size:15px
+}
 button{background:#087bff;cursor:pointer;font-weight:bold}
 button:hover{background:#0064d9}
+.danger{background:#c0392b;border:0}
 #dashboard{display:none}
-.status{padding:15px;background:#0b2940;border-radius:10px;margin-top:15px}
-#error{color:#ff6b6b}
-.alert{padding:12px;background:#1a2a44;border-right:4px solid #ffa500;border-radius:8px;margin-top:10px;font-size:14px;text-align:right;white-space:pre-wrap}
-.alert b{color:#ffa500}
-.alert small{display:block;color:#7f9bbd;margin-top:6px}
-#alerts{max-height:320px;overflow-y:auto}
-h3{color:#168bff;margin:20px 0 0;text-align:right}
+#error{color:#ff6464}
+.toggle{
+ display:flex;align-items:center;justify-content:space-between;
+ background:#0b2940;padding:12px;border-radius:10px;margin-top:15px
+}
+.toggle button{width:auto;padding:10px 20px}
+.on{background:#159957}
+.off{background:#777}
+.item{
+ background:#1a2a44;padding:13px;margin-top:10px;
+ border-right:4px solid #087bff;border-radius:8px;
+ white-space:pre-wrap;overflow-wrap:anywhere
+}
+.ban{border-right-color:#e74c3c}
+.item small{display:block;color:#8da7c8;margin-top:8px}
+.list{max-height:260px;overflow-y:auto}
 </style>
 </head>
 <body>
 <div class="panel">
- <div id="login">
-  <h1>REA PROTECTION</h1>
-  <p>لوحة حماية السيرفر</p>
-  <input id="username" placeholder="اسم المستخدم" autocomplete="username">
-  <input id="password" type="password" placeholder="كلمة المرور" autocomplete="current-password">
-  <button onclick="login()">تسجيل الدخول</button>
-  <p id="error"></p>
- </div>
- <div id="dashboard">
-  <h1>REA PANEL</h1>
-  <p>مرحباً بك في لوحة التحكم</p>
-  <div class="status">🛡️ نظام الحماية</div>
-  <div class="status">FiveM Server Protection</div>
-  <div class="status">Rea_AntiCheat Management</div>
-  <h3>آخر التنبيهات</h3>
-  <div id="alerts"><p>جاري التحميل...</p></div>
-  <button onclick="loadAlerts()">تحديث</button>
-  <button onclick="logout()">تسجيل الخروج</button>
- </div>
+
+<div id="login">
+<h1>REA PROTECTION</h1>
+<p>لوحة إدارة وحماية السيرفر</p>
+<input id="username" placeholder="اسم المستخدم">
+<input id="password" type="password" placeholder="كلمة المرور">
+<button onclick="login()">تسجيل الدخول</button>
+<p id="error"></p>
 </div>
+
+<div id="dashboard">
+<h1>REA PANEL</h1>
+<p>لوحة التحكم الرئيسية</p>
+
+<div class="toggle">
+<span>🛡️ حماية الأحداث</span>
+<button id="evBtn" onclick="toggleEvent()">...</button>
+</div>
+
+<h3>إضافة باند</h3>
+<input id="banLicense" placeholder="license:xxxxxxxx">
+<input id="banName" placeholder="اسم اللاعب">
+<input id="banReason" placeholder="سبب الباند">
+<input id="banHours" type="number" min="0" placeholder="المدة بالساعات - 0 دائم">
+<button onclick="addBan()">إضافة الباند</button>
+
+<h3>قائمة الباندات</h3>
+<div id="bans" class="list">جاري التحميل...</div>
+
+<h3>آخر التنبيهات</h3>
+<div id="alerts" class="list">جاري التحميل...</div>
+
+<button onclick="refreshAll()">تحديث البيانات</button>
+<button class="danger" onclick="logout()">تسجيل الخروج</button>
+</div>
+
+</div>
+
 <script>
-const API = 'https://peripherals-ent-sleeps-classes.trycloudflare.com';
+const API = 'http://localhost:3000';
+let eventOn = true;
 
-function show(loggedIn){
-  document.getElementById('login').style.display = loggedIn ? 'none' : 'block';
-  document.getElementById('dashboard').style.display = loggedIn ? 'block' : 'none';
-  if(loggedIn) loadAlerts();
+function esc(value){
+ const d=document.createElement('div');
+ d.textContent=String(value ?? '');
+ return d.innerHTML;
 }
 
-function esc(s){
-  const d = document.createElement('div');
-  d.textContent = s;
-  return d.innerHTML;
+function show(value){
+ document.getElementById('login').style.display=value?'none':'block';
+ document.getElementById('dashboard').style.display=value?'block':'none';
+ if(value) refreshAll();
 }
 
-async function loadAlerts(){
-  const box = document.getElementById('alerts');
-  try{
-    const r = await fetch(API + '/api/alerts', {
-      headers:{'Authorization':'Bearer ' + sessionStorage.getItem('rea_token')}
-    });
-    if(r.status === 401){ logout(); return; }
-    const list = await r.json();
-    if(!list.length){ box.innerHTML = '<p>لا توجد تنبيهات حالياً ✅</p>'; return; }
-    box.innerHTML = list.map(a =>
-      '<div class="alert"><b>' + esc(a.title) + '</b>\n' + esc(a.message) +
-      '<small>' + new Date(a.time).toLocaleString('ar-SA') + '</small></div>'
-    ).join('');
-  }catch(e){
-    box.innerHTML = '<p>ما قدرت أوصل للـ API.</p>';
-  }
+async function api(path,method='GET',body){
+ const response=await fetch(API+path,{
+  method,
+  headers:{
+   'Content-Type':'application/json',
+   'Authorization':'Bearer '+sessionStorage.getItem('rea_token')
+  },
+  body:body?JSON.stringify(body):undefined
+ });
+ const data=await response.json();
+ if(!response.ok) throw new Error(data.error||'API Error');
+ return data;
 }
 
 async function login(){
-  const err = document.getElementById('error');
-  err.textContent = '';
-  try{
-    const r = await fetch(API + '/api/login', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        username: document.getElementById('username').value,
-        password: document.getElementById('password').value
-      })
-    });
-    const d = await r.json();
-    if(!r.ok){ err.textContent = d.error || 'خطأ'; return; }
-    sessionStorage.setItem('rea_token', d.token);
-    document.getElementById('password').value = '';
-    show(true);
-  }catch(e){
-    err.textContent = 'ما قدرت أوصل للـ API. تأكد إن النفق شغال.';
+ const error=document.getElementById('error');
+ error.textContent='';
+ try{
+  const response=await fetch(API+'/api/login',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({
+    username:document.getElementById('username').value,
+    password:document.getElementById('password').value
+   })
+  });
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||'فشل تسجيل الدخول');
+  sessionStorage.setItem('rea_token',data.token);
+  document.getElementById('password').value='';
+  show(true);
+ }catch(e){
+  error.textContent=e.message;
+ }
+}
+
+async function loadBans(){
+ const box=document.getElementById('bans');
+ try{
+  const list=await api('/api/bans');
+  if(!Array.isArray(list)||!list.length){
+   box.textContent='لا توجد باندات';
+   return;
   }
+  box.innerHTML=list.map(b=>`
+   <div class="item ban">
+    <b>${esc(b.name||'بدون اسم')}</b>
+    <p>${esc(b.license)}</p>
+    السبب: ${esc(b.reason||'-')}
+    <small>${b.expires?'ينتهي: '+esc(new Date(b.expires).toLocaleString('ar-SA')):'باند دائم'}</small>
+    <button class="danger" onclick="unban('${esc(b.id)}')">فك الباند</button>
+   </div>
+  `).join('');
+ }catch(e){box.textContent='تعذر تحميل الباندات: '+e.message}
+}
+
+async function loadAlerts(){
+ const box=document.getElementById('alerts');
+ try{
+  const list=await api('/api/alerts');
+  if(!Array.isArray(list)||!list.length){
+   box.textContent='لا توجد تنبيهات';
+   return;
+  }
+  box.innerHTML=list.map(a=>`
+   <div class="item">
+    <b>${esc(a.title)}</b>
+    <p>${esc(a.message)}</p>
+    <small>${esc(new Date(a.time).toLocaleString('ar-SA'))}</small>
+   </div>
+  `).join('');
+ }catch(e){box.textContent='تعذر تحميل التنبيهات'}
+}
+
+async function loadSettings(){
+ try{
+  const settings=await api('/api/settings');
+  eventOn=!!settings.eventProtection;
+  const btn=document.getElementById('evBtn');
+  btn.textContent=eventOn?'مفعّل':'متوقف';
+  btn.className=eventOn?'on':'off';
+ }catch(e){}
+}
+
+async function toggleEvent(){
+ try{
+  await api('/api/settings','POST',{
+   eventProtection:!eventOn
+  });
+  await loadSettings();
+ }catch(e){alert(e.message)}
+}
+
+async function addBan(){
+ const license=document.getElementById('banLicense').value.trim();
+ if(!license.startsWith('license:')){
+  alert('اكتب License صحيح يبدأ بـ license:');
+  return;
+ }
+ try{
+  await api('/api/bans','POST',{
+   license,
+   name:document.getElementById('banName').value,
+   reason:document.getElementById('banReason').value,
+   hours:document.getElementById('banHours').value
+  });
+  ['banLicense','banName','banReason','banHours'].forEach(id=>{
+   document.getElementById(id).value='';
+  });
+  await loadBans();
+  alert('تمت إضافة الباند');
+ }catch(e){alert(e.message)}
+}
+
+async function unban(id){
+ if(!confirm('هل تريد فك الباند؟'))return;
+ try{
+  await api('/api/bans/'+encodeURIComponent(id),'DELETE');
+  await loadBans();
+ }catch(e){alert(e.message)}
+}
+
+async function refreshAll(){
+ await Promise.all([loadSettings(),loadBans(),loadAlerts()]);
 }
 
 function logout(){
-  sessionStorage.removeItem('rea_token');
-  show(false);
+ sessionStorage.removeItem('rea_token');
+ show(false);
 }
 
-if(sessionStorage.getItem('rea_token')) show(true);
+if(sessionStorage.getItem('rea_token'))show(true);
 </script>
 </body>
 </html>
